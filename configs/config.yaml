@@ -1,0 +1,47 @@
+# CAM+SPLR Configuration
+
+# ── Data ──────────────────────────────────────────────────
+data:
+  image_size: 224
+  batch_size: 32
+  num_workers: 4
+
+# ── Model ─────────────────────────────────────────────────
+model:
+  backbone: resnet50
+  pretrained: true
+
+# ── DANN Pre-training (Stage 1) ───────────────────────────
+dann:
+  epochs: 50
+  weight_decay: 5.0e-4
+  omega: 0.1
+
+# ── CAM+SPLR Training (Stage 2) ──────────────────────────
+training:
+  iterations: 25000      # DO NOT change — paper uses 25K iterations
+  lr1: 0.001
+  lr2: 0.001
+  lambda1: 1.0
+  lambda2: 1.0
+  conf_threshold: 0.9      # used as tau_max; warmup starts from 0.6
+  warmup_a: 5000
+  attention_levels: ["low", "mid", "high"]
+
+# ── Adversarial Attack ────────────────────────────────────
+attack:
+  # PACS / OfficeHome: use epsilon = 2/255 = 0.00784
+  # VisDA:             use epsilon = 8/255 = 0.03137  (paper Table 3)
+  # The --dataset flag in train_cam_splr.py sets the correct epsilon automatically
+  epsilon_train: 0.00784
+  epsilon_eval:  0.00784
+  alpha: 0.00157            # step size = epsilon / 5
+  pgd_steps_train: 10
+  pgd_steps_eval:  20
+  norm: "linf"
+
+# ── Logging ───────────────────────────────────────────────
+logging:
+  print_every: 100
+  eval_every: 500           # evaluate every 500 iterations
+  save_every: 2000
